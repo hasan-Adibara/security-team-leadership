@@ -1,0 +1,31 @@
+# security-team-leadership -- reproducible lab (under 30 minutes)
+#
+# The POC (v5-poc/security-team-leadership-poc.py) computes the finding-to-fix
+# funnel with leak attribution per operator from a tracking export. The lab
+# container runs it over the embedded fixture or your own funnel JSON.
+#
+# Quick start:
+#   docker compose -f security-team-leadership-lab.yml run funnel
+#
+# To use your own export (one JSON object per operator, with counts at each
+# funnel stage plus the dismissal reason strings):
+#   1. Build funnel.json shaped like:
+#        { "operator_a": {"proposed": 12, "verified": 10, "accepted": 9,
+#                          "fixed": 8, "dismissals": []}, ... }
+#   2. docker compose -f security-team-leadership-lab.yml run funnel \
+#        python /work/poc.py --file /data/funnel.json
+#
+# What to look for in the output: the narrow stage is almost never hunting.
+# If it shows verified->accepted on an operator, that is impact framing and it
+# is fixed by pairing, not pressure. Reasonless dismissals are the leading
+# indicator of a broken client relationship -- they show up as their own line.
+
+services:
+  funnel:
+    image: python:3.12-alpine
+    working_dir: /work
+    volumes:
+      - ../v5-poc/security-team-leadership-poc.py:/work/poc.py:ro
+      - .:/data:ro
+    network_mode: none
+    command: python /work/poc.py
